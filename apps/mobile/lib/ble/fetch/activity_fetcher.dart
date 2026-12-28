@@ -38,6 +38,10 @@
 /// activity is 8 bytes per minute, stress is 1 — which crosses the gap. Skipping
 /// minutes the strap never wrote loses nothing.
 ///
+/// The step is taken from the start the DEVICE reported, not from the `since` we
+/// asked for. They differ on a strap with less history than the backfill window,
+/// which answers from its first record whatever was requested.
+///
 /// ## Two adaptations
 ///
 ///  * The legacy `log` callback is replaced by [AppLog].
@@ -282,7 +286,11 @@ class ActivityFetcher {
       // 1 B/min.
       final recSize = job.code == 0x13 ? 1 : ((raw.length % 8 == 0) ? 8 : 4);
       final mins = (raw.length ~/ recSize).clamp(1, 1440);
-      final nextSince = job.since.add(Duration(minutes: mins));
+      // From where the DEVICE began, when that is later than what we asked for: a
+      // strap younger than the window answers from its first record, and stepping
+      // from `since` would fetch that same blank round until the round limit.
+      final from = job.roundStart.isAfter(job.since) ? job.roundStart : job.since;
+      final nextSince = from.add(Duration(minutes: mins));
       final now = DateTime.now();
       if (nextSince.isBefore(now.subtract(const Duration(seconds: 30))) &&
           nextSince.isAfter(job.since)) {
