@@ -71,7 +71,9 @@ _DOWN_ALERT = (
     "Every AI surface is failing: the coach, the insight cards and the nightly chain. "
     "{advice}"
 )
-_WILL_NOT_HEAL = "This kind does not fix itself — check the OpenRouter balance and key."
+_WILL_NOT_HEAL = (
+    "This kind does not fix itself — check the OpenRouter balance and key, or the Codex sign-in."
+)
 _MAY_HEAL = "This kind is often transient; if it persists, check the provider's status."
 _RECOVERED_ALERT = "✅ LLM transport recovered — a completion succeeded again."
 

@@ -13,7 +13,7 @@ health check that makes a completion call per probe is a worse bug than the one 
 detects — it bills the account on a timer, and under an outage it bills it to learn
 something the failing traffic already knew. So this module does not call anything. It
 is a passive record: :func:`record_success` / :func:`record_failure` are called by the
-ONE transport (``insights.client.OpenRouterClient.complete``) around the SDK call it
+chosen transport (``insights.client`` or ``insights.codex_client``) around the call it
 was already making, and everything downstream reads the accumulated verdict.
 
 The balance half of the picture — *how close to zero are we* — is
@@ -114,6 +114,9 @@ _NAME_KINDS: dict[str, str] = {
     # `insights.client.LLMDeadlineExceeded` — our own WALL-CLOCK deadline, distinct from
     # the SDK's read timeout above but the same diagnosis for an operator either way.
     "LLMDeadlineExceeded": TIMEOUT,
+    # `insights.codex_client` — its failures arrive as CLI output, never as a status code.
+    "CodexSignInError": AUTH,
+    "CodexUsageLimitError": RATE_LIMIT,
 }
 
 

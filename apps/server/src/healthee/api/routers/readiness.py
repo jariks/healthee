@@ -79,7 +79,7 @@ class Readiness(BaseModel):
 
 def _llm_readiness() -> LlmReadiness:
     """Read both LLM signals. Neither call spends a token; neither can raise."""
-    configured = bool(get_settings().openrouter_api_key.strip())
+    configured = get_settings().ai_configured
     health = transport_health.snapshot()
     reading = credits.read_balance()
     return LlmReadiness(

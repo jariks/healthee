@@ -9,6 +9,22 @@
 # switch to a published version tag once one matching the lock's revision exists
 # (e.g. ghcr.io/astral-sh/uv:0.11.x-python3.13-bookworm-slim). BuildKit required
 # (the cache mounts below) — enabled by default on modern Docker.
+
+# ── Optional: OpenAI's Codex CLI ────────────────────────────────────────
+# Only for LLM_PROVIDER=codex (docs/CODEX.md); any other value leaves /out empty and
+# the image unchanged. npm picks the build for this CPU and checks its integrity hash.
+# Pinned: insights/codex_client.py switches Codex's own tools off by name, so read that
+# file's docstring before moving the version.
+FROM node:22-bookworm-slim AS codex
+ARG LLM_PROVIDER=openrouter
+ARG CODEX_VERSION=0.180.0
+RUN mkdir -p /out && if [ "$LLM_PROVIDER" = "codex" ]; then \
+      npm install --global --no-fund --no-audit "@openai/codex@${CODEX_VERSION}" && \
+      find "$(npm root --global)/@openai" -type f -name codex -path '*vendor*' \
+        -exec cp {} /out/codex \; && \
+      /out/codex --version; \
+    fi
+
 FROM ghcr.io/astral-sh/uv:python3.13-bookworm-slim
 
 ENV PYTHONUNBUFFERED=1 \
@@ -38,6 +54,8 @@ COPY packages/knowledge ./packages/knowledge
 ENV HEALTHEE_KNOWLEDGE_DIR=/app/packages/knowledge
 
 ENV PATH="/opt/venv/bin:$PATH"
+
+COPY --from=codex /out/ /usr/local/bin/
 
 EXPOSE 8765
 

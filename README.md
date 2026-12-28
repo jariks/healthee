@@ -533,8 +533,9 @@ list; every var below is a field on `core/config.py`'s settings):
 | `SELF_HOST_UNLOCKED` | entitles **every** owner on this deployment to the premium AI layer, with no `subscription` row. Default `false`. For a SELF-HOSTED box, where the LLM bill is the operator's own — the hosted service must leave it false. Logged as a WARNING on every boot when set, and must reach the **scheduler** container too |
 | `UPGRADE_URL` | where a locked card sends someone. Carried verbatim in the 402 body and by `GET /api/entitlement`; blank until a billing provider is chosen |
 | `API_HOST` / `API_PORT` | in-container bind (`0.0.0.0` / `8765`) |
+| `LLM_PROVIDER` / `CODEX_HOME` | `openrouter`. `codex` answers with your own ChatGPT subscription instead of a paid API key — see [docs/CODEX.md](docs/CODEX.md) |
 | `OPENROUTER_API_KEY` | optional — enables the grounded LLM (coach, insights, recs) |
-| `DEFAULT_MODEL` / `COACH_MODEL` | **required with `OPENROUTER_API_KEY`** — the model ids; no defaults |
+| `DEFAULT_MODEL` / `COACH_MODEL` | **required with `OPENROUTER_API_KEY` or `LLM_PROVIDER=codex`** — the model ids; no defaults |
 | `LLM_TIMEOUT_S` / `LLM_MAX_RETRIES` | LLM call bounds (`60` / `1`) — the SDK default is a 30-minute hang, so this is not optional tuning |
 | `GATHERING_DEADLINE_S` | `150`. How long ONE grounded run may spend running tools before it must answer with what it has. Rounds alone did not bound this: at ~100 s a round the coach's 20-round ceiling was half an hour against an app that waits 360 s, and **no coach request ever completed**. Hitting it is not an abort — gathering stops and the next turn answers |
 | `LLM_VALIDATION_RETRIES` | `2`. Nudged rewrites one answer gets before the honest fallback ships. Reserved ON TOP of the gathering allowance |
