@@ -190,6 +190,38 @@ def test_model_ids_without_a_key_are_not_a_config_error(
     assert Settings().default_model == "vendor/cheap"
 
 
+def _codex_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LLM_PROVIDER", "codex")
+    monkeypatch.setenv("SELF_HOST_UNLOCKED", "true")
+    monkeypatch.setenv("DEFAULT_MODEL", "cheap")
+    monkeypatch.setenv("COACH_MODEL", "strong")
+
+
+def test_codex_needs_no_openrouter_key(
+    env: None,  # noqa: ARG001
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _codex_env(monkeypatch)
+    assert Settings().ai_configured
+
+
+@pytest.mark.parametrize(
+    ("var", "value"),
+    [("SELF_HOST_UNLOCKED", "false"), ("DEFAULT_MODEL", ""), ("COACH_MODEL", " ")],
+)
+def test_a_codex_setup_that_cannot_work_is_refused(
+    env: None,  # noqa: ARG001
+    monkeypatch: pytest.MonkeyPatch,
+    var: str,
+    value: str,
+) -> None:
+    """One person's subscription never sits behind a service, and never half-configured."""
+    _codex_env(monkeypatch)
+    monkeypatch.setenv(var, value)
+    with pytest.raises(ValueError, match=var):
+        Settings()
+
+
 def test_missing_password_is_a_loud_failure(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("POSTGRES_PASSWORD", raising=False)
     with pytest.raises(ValueError):  # pydantic ValidationError is a ValueError

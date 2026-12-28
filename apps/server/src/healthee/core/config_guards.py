@@ -151,6 +151,37 @@ def require_model_ids_when_ai_key_is_set(
         )
 
 
+def require_a_usable_codex_setup(
+    self_host_unlocked: bool, default_model: str, coach_model: str
+) -> None:
+    """Refuse `LLM_PROVIDER=codex` where it cannot work, or is not meant to be used.
+
+    Blank model ids are refused for the reason argued above. The other half is about
+    whose account answers: a ChatGPT subscription is one person's, so it belongs on that
+    person's own box and not behind a service sold to other people. `SELF_HOST_UNLOCKED`
+    is already how a deployment says which of the two it is.
+
+    A missing sign-in is NOT refused here: it can only be made inside the running
+    container, so refusing to boot without one would make setup impossible.
+    """
+    if not self_host_unlocked:
+        raise ValueError(
+            "LLM_PROVIDER=codex uses one person's ChatGPT subscription, so it needs "
+            "SELF_HOST_UNLOCKED=true (this is your own box). A service for other people "
+            "needs LLM_PROVIDER=openrouter."
+        )
+    blank = [
+        name
+        for name, value in (("DEFAULT_MODEL", default_model), ("COACH_MODEL", coach_model))
+        if not value.strip()
+    ]
+    if blank:
+        raise ValueError(
+            f"LLM_PROVIDER is codex but {' and '.join(blank)} is blank. Set both to model "
+            "ids your ChatGPT plan offers in Codex."
+        )
+
+
 def require_a_usable_tile_template(value: str) -> str:
     """Refuse a template this server cannot safely expand.
 

@@ -174,6 +174,9 @@ belongs, it is the service_role key that hurts.
 and you get the full tracker — every number, chart, baseline and warning — with no
 AI coach. Nothing else breaks.
 
+**Already pay for ChatGPT?** You can use that subscription instead of an OpenRouter
+key: follow [CODEX.md](CODEX.md) and skip the rest of this part.
+
 If you want the coach:
 
 1. Make an account at `openrouter.ai`.

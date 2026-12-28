@@ -155,7 +155,10 @@ def test_the_api_container_receives_every_setting() -> None:
     )
 
 
-@pytest.mark.parametrize("var", ["OPENROUTER_API_KEY", "DEFAULT_MODEL", "COACH_MODEL"])
+@pytest.mark.parametrize(
+    "var",
+    ["LLM_PROVIDER", "CODEX_HOME", "OPENROUTER_API_KEY", "DEFAULT_MODEL", "COACH_MODEL"],
+)
 def test_the_scheduler_receives_the_llm_config(var: str) -> None:
     """The scheduler IS the nightly chain, so its LLM config is not optional.
 

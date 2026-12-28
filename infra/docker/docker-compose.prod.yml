@@ -37,6 +37,9 @@ services:
       # Repo root — the Dockerfile copies apps/server/*.
       context: ../..
       dockerfile: infra/docker/Dockerfile.server
+      args:
+        # "codex" adds OpenAI's CLI to the image; anything else leaves it out.
+        LLM_PROVIDER: ${LLM_PROVIDER:-openrouter}
     image: healthee-api:latest
     container_name: healthee-api
     restart: unless-stopped
@@ -85,6 +88,9 @@ services:
       # forwarded to OpenRouter verbatim and comes back a 400. The API now REFUSES
       # TO START in that state (core/config) rather than serving a dead AI layer
       # behind a green /healthz.
+      # LLM_PROVIDER=codex uses a ChatGPT subscription instead (docs/CODEX.md).
+      LLM_PROVIDER: ${LLM_PROVIDER:-openrouter}
+      CODEX_HOME: ${CODEX_HOME:-/var/lib/healthee/codex}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       DEFAULT_MODEL: ${DEFAULT_MODEL:-}
       COACH_MODEL: ${COACH_MODEL:-}
@@ -133,6 +139,8 @@ services:
       MAP_TILE_MAX_ZOOM: ${MAP_TILE_MAX_ZOOM:-17}
     volumes:
       - healthee-geocache:/var/cache/healthee
+      # The Codex sign-in, shared by both containers. A SECRET: it can spend the plan.
+      - healthee-codex:/var/lib/healthee/codex
     # Bind ONLY to localhost — nginx on the host reverse-proxies here. Never
     # expose 8765 publicly; auth is Bearer-token only.
     ports:
@@ -181,6 +189,9 @@ services:
       # The model ids are REQUIRED whenever the key is set — this container IS the
       # nightly chain, so a blank id 400s every recs/briefing run. The scheduler
       # refuses to start in that state, same as the api (core/config).
+      # LLM_PROVIDER=codex uses a ChatGPT subscription instead (docs/CODEX.md).
+      LLM_PROVIDER: ${LLM_PROVIDER:-openrouter}
+      CODEX_HOME: ${CODEX_HOME:-/var/lib/healthee/codex}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       DEFAULT_MODEL: ${DEFAULT_MODEL:-}
       COACH_MODEL: ${COACH_MODEL:-}
@@ -233,6 +244,8 @@ services:
       EVIDENCE_RERANK: ${EVIDENCE_RERANK:-false}
     volumes:
       - healthee-geocache:/var/cache/healthee
+      # The Codex sign-in, shared by both containers. A SECRET: it can spend the plan.
+      - healthee-codex:/var/lib/healthee/codex
     networks:
       - healthee-net
 
@@ -243,6 +256,8 @@ volumes:
   # re-download rather than a measurement. It exists because NOT having it cost
   # that re-download on every single container restart.
   healthee-geocache:
+  # The Codex CLI's sign-in (LLM_PROVIDER=codex). Empty otherwise.
+  healthee-codex:
 
 networks:
   healthee-net:

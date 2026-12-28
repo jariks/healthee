@@ -146,8 +146,10 @@ def read_balance(*, force: bool = False) -> CreditsReading:
 
 def _fetch() -> CreditsReading:
     """One real call to the credits endpoint. Never raises; every failure is a reading."""
-    key = get_settings().openrouter_api_key.strip()
-    if not key:
+    settings = get_settings()
+    key = settings.openrouter_api_key.strip()
+    # A Codex deployment spends no OpenRouter credit, so a leftover key must not page.
+    if not key or settings.llm_provider != "openrouter":
         return CreditsReading(status=UNCONFIGURED, checked_at=datetime.now(tz=UTC))
     try:
         response = httpx.get(
